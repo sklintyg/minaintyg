@@ -25,6 +25,9 @@ import static se.inera.intyg.minaintyg.integration.webcert.converter.data.value.
 import org.junit.jupiter.api.Test;
 import se.inera.intyg.minaintyg.integration.api.certificate.model.value.CertificateQuestionValueText;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.CertificateDataElement;
+import se.inera.intyg.minaintyg.integration.webcert.client.dto.config.CertificateDataConfig;
+import se.inera.intyg.minaintyg.integration.webcert.client.dto.config.CertificateDataConfigDouble;
+import se.inera.intyg.minaintyg.integration.webcert.client.dto.config.CertificateDataConfigInteger;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.value.CertificateDataValueDouble;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.value.CertificateDataValueText;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.value.CertificateDataValueType;
@@ -71,5 +74,85 @@ class DoubleValueConverterTest {
         CertificateDataElement.builder().value(CertificateDataValueText.builder().build()).build();
 
     assertThrows(IllegalArgumentException.class, () -> doubleValueConverter.convert(element));
+  }
+
+  @Test
+  void shallAppendUnitWithSpaceIfDoubleConfigHasUnit() {
+    final var element = element(doubleConfigWithUnit("timmar"), 2.5);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(text("2,5 timmar"), actualValue);
+  }
+
+  @Test
+  void shallKeepTrailingZeroBeforeUnit() {
+    final var element = element(doubleConfigWithUnit("timmar"), 12.0);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(text("12,0 timmar"), actualValue);
+  }
+
+  @Test
+  void shallReturnNumberAloneIfDoubleConfigHasNoUnit() {
+    final var element = element(doubleConfigWithUnit(null), 2.5);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(text("2,5"), actualValue);
+  }
+
+  @Test
+  void shallReturnNumberAloneIfDoubleConfigHasEmptyUnit() {
+    final var element = element(doubleConfigWithUnit(""), 2.5);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(text("2,5"), actualValue);
+  }
+
+  @Test
+  void shallReturnNumberAloneIfDoubleConfigHasBlankUnit() {
+    final var element = element(doubleConfigWithUnit(" "), 2.5);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(text("2,5"), actualValue);
+  }
+
+  @Test
+  void shallReturnNumberAloneIfConfigIsNotDoubleConfig() {
+    final var element =
+        element(CertificateDataConfigInteger.builder().unitOfMeasurement("st").build(), 2.5);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(text("2,5"), actualValue);
+  }
+
+  @Test
+  void shallReturnNotProvidedValueIfNullEvenIfDoubleConfigHasUnit() {
+    final var element = element(doubleConfigWithUnit("timmar"), null);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(NOT_PROVIDED_VALUE, actualValue);
+  }
+
+  @Test
+  void shallKeepExponentNotationFromToStringForTenMillionAsKnownLimit() {
+    final var element = element(null, 1.0E7);
+
+    final var actualValue = doubleValueConverter.convert(element);
+    assertEquals(text("1,0E7"), actualValue);
+  }
+
+  private static CertificateDataConfigDouble doubleConfigWithUnit(String unitOfMeasurement) {
+    return CertificateDataConfigDouble.builder().unitOfMeasurement(unitOfMeasurement).build();
+  }
+
+  private static CertificateDataElement element(CertificateDataConfig config, Double value) {
+    return CertificateDataElement.builder()
+        .config(config)
+        .value(CertificateDataValueDouble.builder().value(value).build())
+        .build();
+  }
+
+  private static CertificateQuestionValueText text(String value) {
+    return CertificateQuestionValueText.builder().value(value).build();
   }
 }

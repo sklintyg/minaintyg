@@ -45,6 +45,7 @@ public enum CertificateDataConfigType {
   UE_VIEW_TABLE,
   UE_YEAR,
   UE_INTEGER,
+  UE_DOUBLE,
   UE_DATE_RANGE,
   UE_CAUSE_OF_DEATH_LIST,
   UE_DIAGNOSES_WITH_TEXT

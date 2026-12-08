@@ -59,6 +59,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
   @Type(value = CertificateDataConfigViewTable.class, name = "UE_VIEW_TABLE"),
   @Type(value = CertificateDataConfigYear.class, name = "UE_YEAR"),
   @Type(value = CertificateDataConfigInteger.class, name = "UE_INTEGER"),
+  @Type(value = CertificateDataConfigDouble.class, name = "UE_DOUBLE"),
   @Type(value = CertificateDataConfigDateRange.class, name = "UE_DATE_RANGE"),
   @Type(value = CertificateDataConfigDiagnosesWithText.class, name = "UE_DIAGNOSES_WITH_TEXT")
 })

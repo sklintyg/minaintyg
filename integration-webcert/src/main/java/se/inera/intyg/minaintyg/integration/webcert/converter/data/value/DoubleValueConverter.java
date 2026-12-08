@@ -23,6 +23,8 @@ import org.springframework.stereotype.Component;
 import se.inera.intyg.minaintyg.integration.api.certificate.model.value.CertificateQuestionValue;
 import se.inera.intyg.minaintyg.integration.api.certificate.model.value.CertificateQuestionValueText;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.CertificateDataElement;
+import se.inera.intyg.minaintyg.integration.webcert.client.dto.config.CertificateDataConfig;
+import se.inera.intyg.minaintyg.integration.webcert.client.dto.config.CertificateDataConfigDouble;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.value.CertificateDataValue;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.value.CertificateDataValueDouble;
 import se.inera.intyg.minaintyg.integration.webcert.client.dto.value.CertificateDataValueType;
@@ -38,11 +40,23 @@ public class DoubleValueConverter extends AbstractValueConverter {
               if (doubleValue.getValue() == null) {
                 return NOT_PROVIDED_VALUE;
               }
+              final var number = doubleValue.getValue().toString().replace(".", ",");
               return CertificateQuestionValueText.builder()
-                  .value(doubleValue.getValue().toString().replace(".", ","))
+                  .value(
+                      getUnitOfMeasurement(element.getConfig())
+                          .map(unit -> "%s %s".formatted(number, unit))
+                          .orElse(number))
                   .build();
             })
         .orElse(NOT_PROVIDED_VALUE);
+  }
+
+  private Optional<String> getUnitOfMeasurement(CertificateDataConfig config) {
+    if (config instanceof CertificateDataConfigDouble doubleConfig) {
+      return Optional.ofNullable(doubleConfig.getUnitOfMeasurement())
+          .filter(unit -> !unit.isBlank());
+    }
+    return Optional.empty();
   }
 
   @Override
